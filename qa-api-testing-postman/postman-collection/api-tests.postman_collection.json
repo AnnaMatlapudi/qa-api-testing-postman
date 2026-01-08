@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "QA Demo API Tests (JSONPlaceholder)",
+    "_postman_id": "2f3f2b2f-1111-4d8d-9999-0c0c0c0c0c0c",
+    "description": "High-signal API smoke/contract checks with negative cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /posts/1 (happy path)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/posts/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is JSON', function () {",
+              "  pm.response.to.be.json;",
+              "});",
+              "pm.test('Response has expected keys', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.have.property('userId');",
+              "  pm.expect(body).to.have.property('id');",
+              "  pm.expect(body).to.have.property('title');",
+              "  pm.expect(body).to.have.property('body');",
+              "});",
+              "pm.test('id is 1', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.id).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /posts (list) - basic shape",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/posts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns a non-empty array', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.be.an('array');",
+              "  pm.expect(body.length).to.be.above(0);",
+              "});",
+              "pm.test('First element has expected keys', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body[0]).to.have.property('userId');",
+              "  pm.expect(body[0]).to.have.property('id');",
+              "  pm.expect(body[0]).to.have.property('title');",
+              "  pm.expect(body[0]).to.have.property('body');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEGATIVE: GET /posts/0 (not found / empty behavior)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/posts/0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "posts",
+            "0"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Some demo APIs return 200 with empty object; others return 404.",
+              "pm.test('Status code is 200 or 404 (API dependent)', function () {",
+              "  pm.expect([200, 404]).to.include(pm.response.code);",
+              "});",
+              "pm.test('Response is not a valid post with id=0', function () {",
+              "  if (pm.response.code === 200) {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id === 0).to.be.false;",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "NEGATIVE/CONTRACT: POST to /posts/1 (method behavior example)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"test\", \"body\": \"test\", \"userId\": 1}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/posts/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Many production APIs reject POST to a resource instance; demo APIs may accept and echo.",
+              "pm.test('Status code is in an acceptable set', function () {",
+              "  pm.expect([200, 201, 400, 405]).to.include(pm.response.code);",
+              "});",
+              "pm.test('If accepted, response is JSON with id', function () {",
+              "  if ([200, 201].includes(pm.response.code)) {",
+              "    pm.response.to.be.json;",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('id');",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
